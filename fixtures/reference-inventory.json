@@ -1,0 +1,30 @@
+{
+  "compose_services": [
+    "ccm-console",
+    "otel-collector",
+    "postgres"
+  ],
+  "dockerfile": "examples/compose/Dockerfile.console",
+  "otel_pipelines": [
+    "metrics",
+    "traces"
+  ],
+  "platform_profile": "ccm-platform/reference-only/v1",
+  "required_documents": [
+    "docs/architecture.md",
+    "docs/threat-model.md",
+    "docs/adr/0001-reference-only-boundary.md",
+    "docs/adr/0002-telemetry-data-minimization.md",
+    "docs/runbooks/deployment.md",
+    "docs/runbooks/rollback.md",
+    "docs/runbooks/incident-response.md"
+  ],
+  "terraform_files": [
+    "examples/terraform/modules/ccm_test_environment/main.tf",
+    "examples/terraform/modules/ccm_test_environment/tests/contract.tftest.hcl"
+  ],
+  "workflows": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/codeql.yml"
+  ]
+}

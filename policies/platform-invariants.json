@@ -1,0 +1,53 @@
+{
+  "platform_profile": "ccm-platform/reference-only/v1",
+  "allowed_compose_services": ["ccm-console", "postgres", "otel-collector"],
+  "required_dockerfile_fragments": [
+    "FROM python:3.12.3-slim-bookworm",
+    "useradd --uid 10001",
+    "COPY apps/api ./apps/api",
+    "USER 10001:10001",
+    "CMD [\"ccm-console-api\"]"
+  ],
+  "forbidden_dockerfile_fragments": [
+    "COPY .env",
+    "COPY . .",
+    "USER root",
+    "ENV CCM_CONSOLE_JWT_SECRET="
+  ],
+  "allowed_otel_pipelines": ["metrics", "traces"],
+  "required_deleted_otel_attributes": [
+    "authorization",
+    "db.statement",
+    "http.request.header.authorization",
+    "enduser.id",
+    "user.email"
+  ],
+  "forbidden_terraform_tokens": [
+    "provider ",
+    "backend ",
+    "resource ",
+    "terraform apply",
+    "access_key",
+    "secret_key"
+  ],
+  "required_documents": [
+    "docs/architecture.md",
+    "docs/threat-model.md",
+    "docs/adr/0001-reference-only-boundary.md",
+    "docs/adr/0002-telemetry-data-minimization.md",
+    "docs/runbooks/deployment.md",
+    "docs/runbooks/rollback.md",
+    "docs/runbooks/incident-response.md"
+  ],
+  "required_workflow_paths": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/codeql.yml"
+  ],
+  "required_action_references": [
+    "actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+    "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+    "hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd",
+    "github/codeql-action/init@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd",
+    "github/codeql-action/analyze@ff2f1c621b7f889edc0d3c761ac2e6a3f8cdb0dd"
+  ]
+}

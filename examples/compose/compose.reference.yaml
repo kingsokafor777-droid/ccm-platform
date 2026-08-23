@@ -1,0 +1,59 @@
+name: ccm-platform-reference
+
+services:
+  ccm-console:
+    image: ${CCM_CONSOLE_IMAGE:-example.invalid/ccm-console:0.1.2}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      CCM_CONSOLE_DATABASE_URL: ${CCM_CONSOLE_DATABASE_URL:?set outside version control}
+      CCM_CONSOLE_JWT_SECRET: ${CCM_CONSOLE_JWT_SECRET:?set outside version control}
+      CCM_CONSOLE_JWT_ISSUER: ${CCM_CONSOLE_JWT_ISSUER:?set outside version control}
+      CCM_CONSOLE_JWT_AUDIENCE: ${CCM_CONSOLE_JWT_AUDIENCE:?set outside version control}
+      CCM_CONSOLE_ALLOWED_ORIGINS: ${CCM_CONSOLE_ALLOWED_ORIGINS:-https://console.example.invalid}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [ccm_private]
+
+  postgres:
+    image: postgres:16.4-alpine
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /var/run/postgresql:rw,noexec,nosuid,size=16m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ccm}
+      POSTGRES_USER: ${POSTGRES_USER:?set outside version control}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set outside version control}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [ccm_private]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.102.1
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ../otel/collector.reference.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks: [ccm_private]
+
+networks:
+  ccm_private:
+    internal: true
