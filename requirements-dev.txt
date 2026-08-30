@@ -1,4 +1,4 @@
-hatchling==1.27.0
+hatchling==1.32.0
 mypy==1.18.2
 pytest==8.3.5
 pytest-cov==6.0.0
